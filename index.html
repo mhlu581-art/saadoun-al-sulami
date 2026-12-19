@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سعدون السلمي | تحدي التسلق</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10251e;color:#fff5d8;font-family:system-ui,Tahoma,sans-serif;text-align:center}main{max-width:520px;margin:auto;padding:18px 14px}.logo{font-size:28px;font-weight:900;color:#ffdc83}.panel{background:#1c3a2d;border:3px solid #52734e;border-radius:18px;padding:12px;box-shadow:0 7px #091a14}.hud{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}.stage{height:min(65vh,560px);min-height:390px;border:4px solid #583e2a;border-radius:12px;overflow:hidden;background:#8ed0b5}canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}.controls{display:flex;gap:8px;justify-content:center;margin-top:12px}.controls button,.restart{border:0;border-radius:12px;background:#ffcf62;color:#392817;font-size:17px;font-weight:900;padding:12px 16px;box-shadow:0 4px #9b6a31}.controls button:active,.restart:active{transform:translateY(3px);box-shadow:0 1px #9b6a31}.note{font-size:13px;opacity:.8}.stats{display:flex;gap:10px;margin-top:12px}.tile{flex:1;background:#1c3a2d;border:2px solid #52734e;border-radius:12px;padding:10px}.tile b{display:block;color:#ffdc83;font-size:20px}.rank{margin-top:12px;text-align:right}.rank ol{padding-right:24px}.muted{font-size:12px;opacity:.7}
+</style></head><body><main>
+<div class="logo">🌳 سعدون السلمي</div><p>تحدّي تسلّق الأشجار — اقفز وواصل الصعود!</p>
+<section class="panel"><div class="hud"><span>🌲 الأشجار: <b id="score">0</b></span><span>🏆 أفضل نتيجة: <b id="best">0</b></span></div>
+<div class="stage"><canvas id="game" width="420" height="620"></canvas></div>
+<div class="controls"><button id="left">◀ يسار</button><button id="jump">⬆ اقفز</button><button id="right">يمين ▶</button></div>
+<p class="note">الأسهم أو A و D للحركة، والمسافة للقفز. على الجوال استخدم الأزرار.</p></section>
+<div class="stats"><div class="tile"><b id="height">0 م</b>ارتفاعك</div><div class="tile"><b id="state">جاهز؟</b>حالة سعدون</div></div>
+<section class="tile rank"><strong>🏅 أفضل المحاولات على هذا الجهاز</strong><ol id="ranking"><li>ابدأ اللعب لتسجيل نتيجتك</li></ol><div class="muted">نسخة أولية: النتائج محفوظة على هذا الجهاز فقط، وليست ترتيبًا عامًا بين اللاعبين.</div></section>
+<button class="restart" id="restart" style="margin-top:12px">ابدأ من جديد</button>
+<script>
+(()=>{const c=document.getElementById('game'),g=c.getContext('2d'),W=420,H=620;let k={},x=210,y=510,v=0,cam=0,plats=[],alive=true,best=+(localStorage.saadounBest||0),score=0,top=510;const el=id=>document.getElementById(id);el('best').textContent=best;
+function init(){x=210;y=510;v=0;cam=0;score=0;top=510;alive=true;plats=[];for(let i=0;i<13;i++)plats.push({x:20+(i*79%300),y:570-i*55,w:85});el('state').textContent='يلا سعدون!';el('score').textContent='0';el('height').textContent='0 م'}
+function tree(p){g.fillStyle='#79502e';g.fillRect(p.x+p.w/2-5,p.y+5,10,29);g.fillStyle='#236b42';g.fillRect(p.x+5,p.y-11,p.w-10,20);g.fillStyle='#54a45b';g.fillRect(p.x+18,p.y-18,p.w-36,10);g.fillStyle='#b7d86b';g.fillRect(p.x+2,p.y+4,p.w-4,5)}
+function saadoun(){g.fillStyle='#29384c';g.fillRect(x-10,y-24,20,22);g.fillStyle='#efbd88';g.fillRect(x-9,y-40,18,16);g.fillStyle='#20202a';g.fillRect(x-11,y-44,22,7);g.fillRect(x-7,y-49,15,6);g.fillStyle='#fff';g.fillRect(x-5,y-34,3,3);g.fillRect(x+3,y-34,3,3);g.fillStyle='#52372a';g.fillRect(x-8,y-2,6,7);g.fillRect(x+3,y-2,6,7)}
+function save(){let a=JSON.parse(localStorage.saadounRuns||'[]');a.push(score);a.sort((a,b)=>b-a);localStorage.saadounRuns=JSON.stringify(a.slice(0,5));if(score>best){best=score;localStorage.saadounBest=best;el('best').textContent=best}rank()}
+function rank(){let a=JSON.parse(localStorage.saadounRuns||'[]');el('ranking').innerHTML=a.length?a.map((n,i)=>'<li>المحاولة '+(i+1)+' — '+n+' شجرة</li>').join(''):'<li>ابدأ اللعب لتسجيل نتيجتك</li>'}
+function frame(){g.clearRect(0,0,W,H);g.fillStyle='#8ed0b5';g.fillRect(0,0,W,H);g.fillStyle='#b9e2a0';for(let i=0;i<7;i++)g.fillRect((i*83+15)%W,35+(i*97)%H,32,8);
+if(alive){if(k.l)x-=3.6;if(k.r)x+=3.6;x=Math.max(12,Math.min(W-12,x));v+=.25;y+=v;for(const p of plats)if(v>0&&x>p.x-8&&x<p.x+p.w+8&&y>=p.y-8&&y<=p.y+9){y=p.y-8;v=-8.2}if(y<cam+225)cam=y-225;if(y>cam+H+40){alive=false;el('state').textContent='انتهت الجولة';save()}top=Math.min(top,y);score=Math.max(0,Math.floor((510-top)/55));el('score').textContent=score;el('height').textContent=(score*3)+' م';while(plats.length&&plats[0].y<cam-30)plats.shift();while(plats.length<13){let p=plats[plats.length-1];plats.push({x:20+Math.random()*300,y:p.y-55,w:80+Math.random()*20})}}
+g.save();g.translate(0,-cam);plats.forEach(tree);saadoun();g.restore();if(!alive){g.fillStyle='#173226dd';g.fillRect(25,245,370,110);g.fillStyle='#fff4cf';g.textAlign='center';g.font='bold 26px system-ui';g.fillText('انتهت الجولة!',210,288);g.font='bold 16px system-ui';g.fillText('اضغط ابدأ من جديد',210,320)}requestAnimationFrame(frame)}
+function jump(){if(alive&&v===0)v=-8.2}el('jump').onclick=jump;el('restart').onclick=init;
+function bind(id,key){let b=el(id);b.onpointerdown=e=>{e.preventDefault();k[key]=true};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>k[key]=false}bind('left','l');bind('right','r');
+onkeydown=e=>{if(['ArrowLeft','a','A'].includes(e.key))k.l=true;if(['ArrowRight','d','D'].includes(e.key))k.r=true;if(e.code==='Space'){e.preventDefault();jump()}};onkeyup=e=>{if(['ArrowLeft','a','A'].includes(e.key))k.l=false;if(['ArrowRight','d','D'].includes(e.key))k.r=false};rank();init();frame()})();
+</script></main></body></html>
